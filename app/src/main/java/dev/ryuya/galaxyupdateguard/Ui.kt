@@ -50,6 +50,9 @@ object Ui {
     fun text(parent: LinearLayout, text: CharSequence?, style: Int): MaterialTextView {
         val label = MaterialTextView(parent.getContext())
         label.setTextAppearance(style)
+        if (style == com.google.android.material.R.style.TextAppearance_Material3_TitleMedium) {
+            androidx.core.view.ViewCompat.setAccessibilityHeading(label, true)
+        }
         label.setText(text)
         label.setLineSpacing(Ui.dp(parent.getContext(), 2).toFloat(), 1f)
         val params = LayoutParams(-1, -2)
