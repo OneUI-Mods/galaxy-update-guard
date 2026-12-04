@@ -21,7 +21,7 @@
   <string name="state_external">Update services were stopped outside this app</string>
   <string name="state_recovery">Restore is not complete</string>
   <string name="state_unsupported">This device is not supported</string>
-  <string name="device_scope">Samsung Galaxy · Android 16–17</string>
+  <string name="device_scope">Samsung Galaxy · Android 17</string>
   <string name="root_note">Root is required to change the setting. The block remains after temporary root is lost.</string>
   <string name="scope_title">What is blocked</string>
   <string name="scope_body">Samsung and carrier OS updates handled by Samsung’s update services. Google Play system updates and app updates are not changed.</string>
@@ -36,7 +36,7 @@
   <string name="open_detail">The update services are available.</string>
   <string name="partial_detail">Check the service states below.</string>
   <string name="recovery_detail">The saved original states are retained. Grant root, then retry restoring.</string>
-  <string name="unsupported_detail">Open this app as the main user on a Samsung Galaxy running Android 16 or 17.</string>
+  <string name="unsupported_detail">Open this app as the main user on a Samsung Galaxy running Android 17.</string>
   <string name="no_services">No supported Samsung update services were found.</string>
   <string name="important_title">Before uninstalling</string>
   <string name="important_body">Restore the previous state before removing this app or clearing its data. An update that is already being installed cannot be stopped here.</string>

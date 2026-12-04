@@ -21,7 +21,7 @@
   <string name="state_external">ほかの設定で更新サービスが停止中</string>
   <string name="state_recovery">復元が完了していません</string>
   <string name="state_unsupported">この端末では利用できません</string>
-  <string name="device_scope">Samsung Galaxy · Android 16–17</string>
+  <string name="device_scope">Samsung Galaxy · Android 17</string>
   <string name="root_note">設定の変更にはrootが必要です。一時rootが外れてもブロックは維持されます。</string>
   <string name="scope_title">ブロックする対象</string>
   <string name="scope_body">Samsungの更新サービスを使うSamsung・キャリアのOSアップデートが対象です。Google Playシステム更新とアプリ更新は変更しません。</string>
@@ -36,7 +36,7 @@
   <string name="open_detail">更新サービスを利用できる状態です。</string>
   <string name="partial_detail">下のサービスごとの状態を確認してください。</string>
   <string name="recovery_detail">停止前の状態は保存されています。rootを許可して、復元を再試行してください。</string>
-  <string name="unsupported_detail">Android 16・17のSamsung Galaxyで、メインユーザーから開いてください。</string>
+  <string name="unsupported_detail">Android 17のSamsung Galaxyで、メインユーザーから開いてください。</string>
   <string name="no_services">対応するSamsungの更新サービスが見つかりません。</string>
   <string name="important_title">アプリを削除する前に</string>
   <string name="important_body">削除やデータ消去の前に、停止前の状態へ戻してください。すでに適用が始まった更新は、このアプリでは止められません。</string>
