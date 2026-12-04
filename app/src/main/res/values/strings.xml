@@ -18,7 +18,7 @@
   <string name="state_open">OS updates are allowed</string>
   <string name="state_blocked">OS updates are blocked</string>
   <string name="state_partial">Some update services are still active</string>
-  <string name="state_external">Update services are stopped outside this app</string>
+  <string name="state_external">Update services were stopped outside this app</string>
   <string name="state_recovery">Restore is not complete</string>
   <string name="state_unsupported">This device is not supported</string>
   <string name="device_scope">Samsung Galaxy · Android 16–17</string>
@@ -32,7 +32,7 @@
   <string name="restore">Restore previous state</string>
   <string name="refresh">Refresh status</string>
   <string name="working">Applying…</string>
-  <string name="blocked_detail">Both update services are stopped.</string>
+  <string name="blocked_detail">All update services listed below are stopped.</string>
   <string name="open_detail">The update services are available.</string>
   <string name="partial_detail">Check the service states below.</string>
   <string name="recovery_detail">The saved original states are retained. Grant root, then retry restoring.</string>

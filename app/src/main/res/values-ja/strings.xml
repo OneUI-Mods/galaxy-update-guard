@@ -32,7 +32,7 @@
   <string name="restore">停止前の状態へ戻す</string>
   <string name="refresh">状態を再確認</string>
   <string name="working">適用中…</string>
-  <string name="blocked_detail">2つの更新サービスが停止しています。</string>
+  <string name="blocked_detail">下の更新サービスはすべて停止しています。</string>
   <string name="open_detail">更新サービスを利用できる状態です。</string>
   <string name="partial_detail">下のサービスごとの状態を確認してください。</string>
   <string name="recovery_detail">停止前の状態は保存されています。rootを許可して、復元を再試行してください。</string>

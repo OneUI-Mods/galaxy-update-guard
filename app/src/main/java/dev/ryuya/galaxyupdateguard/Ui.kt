@@ -35,12 +35,13 @@ object Ui {
         val context = parent.getContext()
         val card = MaterialCardView(context)
         card.setRadius(Ui.dp(context, 28).toFloat())
+        card.setCardElevation(0f)
         card.setStrokeWidth(0)
         card.setCardBackgroundColor(Ui.color(card, color))
         val params = LayoutParams(-1, -2)
         params.bottomMargin = Ui.dp(context, 16)
         parent.addView(card, params)
-        val body = Ui.column(context, 24)
+        val body = Ui.column(context, 20)
         card.addView(body)
         return body
     }

@@ -59,12 +59,14 @@ class MainActivity : AppCompatActivity() {
             },
         )
         ViewCompat.requestApplyInsets(root)
-        val heading = Ui.column(this, 24)
-        Ui.text(
-            heading,
-            getString(R.string.app_name),
-            com.google.android.material.R.style.TextAppearance_Material3_HeadlineMedium,
-        )
+        val heading = Ui.column(this, 20)
+        val appTitle =
+            Ui.text(
+                heading,
+                getString(R.string.app_name),
+                com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall,
+            )
+        ViewCompat.setAccessibilityHeading(appTitle, true)
         root.addView(heading)
         pages = SettingsTabs(this, root, saved)
         addControlPage(pages!!.page(R.string.tab_control))
@@ -94,7 +96,7 @@ class MainActivity : AppCompatActivity() {
         val icon = ImageView(this)
         icon.setImageResource(R.drawable.ic_guard)
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)
-        hero.addView(icon, LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)))
+        hero.addView(icon, LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)))
         Ui.text(
             hero,
             getString(R.string.device_scope),
@@ -141,6 +143,7 @@ class MainActivity : AppCompatActivity() {
                 com.google.android.material.R.style.TextAppearance_Material3_BodyMedium,
             )
         error!!.setTextColor(Ui.color(error, androidx.appcompat.R.attr.colorError))
+        error!!.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE)
         error!!.setVisibility(View.GONE)
         val services = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
