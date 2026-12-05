@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private var model: GuardModel? = null
     private var pages: SettingsTabs? = null
     private var title: MaterialTextView? = null
+    private var heroIcon: ImageView? = null
     private var detail: MaterialTextView? = null
     private var error: MaterialTextView? = null
     private var toggle: MaterialSwitch? = null
@@ -95,6 +96,7 @@ class MainActivity : AppCompatActivity() {
         val hero = Ui.card(body!!, com.google.android.material.R.attr.colorPrimaryContainer)
         val icon = ImageView(this)
         icon.setImageResource(R.drawable.ic_guard)
+        heroIcon = icon
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)
         hero.addView(icon, LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)))
         Ui.text(
@@ -296,6 +298,10 @@ class MainActivity : AppCompatActivity() {
             heading = R.string.state_open
             description = R.string.open_detail
         }
+        heroIcon?.setImageResource(
+            if (heading == R.string.state_unsupported) R.drawable.ic_unsupported
+            else R.drawable.ic_guard
+        )
         title!!.setText(if (state.busy) R.string.working else heading)
         detail!!.setText(description)
         binding = true
