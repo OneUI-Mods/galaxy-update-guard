@@ -1,0 +1,13 @@
+# ==============================================================================
+# galaxy-update-guard R8 最適化ルール
+# ==============================================================================
+
+# 積極的なインライン化・アクセス最適化・内部パッケージ集約を有効化
+-optimizationpasses 5
+-allowaccessmodification
+-repackageclasses 'o'
+
+# ViewModelProvider によるリフレクション生成用コンストラクタを保持
+-keep class dev.ryuya.galaxyupdateguard.GuardModel {
+    public <init>(android.app.Application);
+}
