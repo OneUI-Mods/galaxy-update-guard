@@ -95,7 +95,7 @@ class MainActivity : AppCompatActivity() {
     private fun addControlPage(body: LinearLayout?) {
         val hero = Ui.card(body!!, com.google.android.material.R.attr.colorPrimaryContainer)
         val icon = ImageView(this)
-        icon.setImageResource(R.drawable.ic_guard)
+        icon.setImageResource(R.drawable.ic_guard_status)
         heroIcon = icon
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)
         hero.addView(icon, LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)))
@@ -300,7 +300,7 @@ class MainActivity : AppCompatActivity() {
         }
         heroIcon?.setImageResource(
             if (heading == R.string.state_unsupported) R.drawable.ic_unsupported
-            else R.drawable.ic_guard
+            else R.drawable.ic_guard_status
         )
         title!!.setText(if (state.busy) R.string.working else heading)
         detail!!.setText(description)
