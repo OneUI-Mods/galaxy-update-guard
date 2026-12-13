@@ -46,7 +46,7 @@ class MainActivity : AppCompatActivity() {
     private var binding: Boolean = false
 
     public override fun onCreate(saved: Bundle?) {
-        DynamicColors.applyToActivityIfAvailable(this)
+        if (isMaterialYouEnabled(this)) DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(saved)
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false)
         val root = Ui.column(this, 0)
@@ -211,6 +211,7 @@ class MainActivity : AppCompatActivity() {
         )
         field.addView(choice)
         appearance.addView(field, LayoutParams(-1, -2))
+        addMaterialYouCard(body!!)
         val about = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             about,
