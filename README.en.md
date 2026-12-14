@@ -1,38 +1,50 @@
 # Galaxy Update Guard
 
-Installation requires Android 17 (API 37) or later.
+[日本語](README.md) · [English](README.en.md)
 
-[日本語](README.md) · English
+Galaxy Update Guard uses root access to pause Samsung Galaxy OS update services and restore their previous states. Google Play system updates and app updates are unaffected.
 
-A root app that disables Samsung Galaxy OS updates and restores their previous state. Google Play system updates and app updates are excluded.
+Galaxy Update Guard is part of [OneUI Mods](https://github.com/OneUI-Mods). It is not an official Samsung app.
 
 ## Requirements
 
-Targets Android 17 Galaxy devices whose Samsung OS-update services are installed as system apps. Use it in the main user. Xposed and Vector are not required.
+- The latest version is **v0.1.12**. Installation requires Android 17 (API 37) or later (`minSdk 37` / `targetSdk 37`).
+- In v0.1.12, you can control update services only on Samsung Galaxy devices running Android 17 (API 37). Both Samsung OS update services must be installed as system apps.
+- Use the device’s main user account. **Root access** is required to pause and restore services. Neither Xposed nor Vector is required.
 
-## Usage
+## Installation and usage
 
-1. Install the signed release APK from [Releases](https://github.com/OneUI-Mods/galaxy-update-guard/releases).
-2. Open the app and grant permission in your root manager.
-3. Enable **Block OS updates** to stop update services.
-4. Disable it to restore the pre-block state saved by this app. Services already disabled by another method return to that prior disabled state.
+1. Install the signed release APK from [OneUI Mods Manager](https://github.com/OneUI-Mods/OneUIModsManager) or [Releases](https://github.com/OneUI-Mods/galaxy-update-guard/releases).
+2. On the **OS updates** tab, turn on **Block OS updates** and grant access in your root manager. The app saves each service’s current state before stopping the services.
+3. Tap **Refresh status** and check that each service shows **Stopped**.
+4. To lift the block, turn off **Block OS updates**. The app restores the states it saved, so services you had already disabled elsewhere stay disabled.
 
-## Restoring and limitations
+## Restoring services and limitations
 
-The disabled state remains even after temporary root is lost. Root is required to restore it. Always restore the saved pre-block state before uninstalling the app or clearing its data.
+> **Always restore the previous service states before uninstalling the app or clearing its data.** The block remains in effect even if temporary root access expires. You need root access again to lift it.
 
-This does not interrupt an update already being applied. Carrier variants using different update services, managed devices, and USB/recovery-based updates are excluded. There is no resident service, periodic polling, or internet access.
+- If you see “Restore is not complete,” grant root access and tap **Restore previous state** on the **OS updates** tab to try again.
+- The app cannot interrupt an update that is already being installed.
+- The app does not cover carrier variants that use different update services, managed devices, or updates installed via USB or recovery mode.
 
-## Development and licenses
+## Interface and settings
 
-Build instructions, architecture, and verification are in the [developer guide (Japanese)](docs/development.md). Report problems through [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues), including device, OS and target-app versions, and reproduction steps.
+The app uses Material 3 throughout. The main screen has two tabs.
 
-See [LICENSE](LICENSE) for the app's license and the in-app or bundled notices for dependencies. This is not an official Samsung app.
+- **OS updates** shows the status and version of each update service. You can refresh the status and follow the on-screen guidance to restore the previous states.
+- **Information** lets you choose the app language from **System default**, **日本語** (Japanese), and **English**.
+  - Turn on **Material You (Dynamic Color)** to match the theme colors to your wallpaper on supported devices. The app uses the standard blue theme when the switch is off or the device does not support dynamic colors.
+  - Open **Open-source licenses** to search a single full-screen list of licenses for the app and its libraries, then read or copy the license text.
 
-[OneUI Mods app catalog](https://github.com/OneUI-Mods)
+## Privacy and safety
 
-## String compatibility
+- The app does not access the internet or send analytics. It runs no persistent background service and performs no periodic polling.
+- The app only changes whether the two update services are enabled. It leaves the OS, update files, and network settings unchanged.
 
-The previous handling of certain whitespace in license search and version display has been restored.
+## Development, issue reports, and licensing
 
-[Build environment / ビルド環境](docs/build-environment.md)
+To keep the release APK small, the build shrinks code with R8, removes unused resources, and includes only English and Japanese translations. The app uses Kotlin and AndroidX and bundles no native libraries (`.so`).
+
+- For build and verification instructions, see the [developer guide (Japanese)](docs/development.md) and [build environment](docs/build-environment.md).
+- Report bugs in [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues). Include your device model, OS version, app version, update service versions, and steps to reproduce the issue.
+- The app is distributed under the [MIT License](LICENSE). Library licenses and attributions are available in the app.
