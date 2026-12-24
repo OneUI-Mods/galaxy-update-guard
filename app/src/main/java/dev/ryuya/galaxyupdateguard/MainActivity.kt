@@ -84,7 +84,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (model != null) model!!.refresh()
+        model?.refresh(clearError = false)
     }
 
     override fun onSaveInstanceState(out: Bundle) {
@@ -163,7 +163,8 @@ class MainActivity : AppCompatActivity() {
             row.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8))
             serviceRows.put(name, row)
         }
-        refresh = button(services, R.string.refresh, Runnable { model!!.refresh() })
+        refresh =
+            button(services, R.string.refresh, Runnable { model!!.refresh(clearError = true) })
         val scope = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             scope,
