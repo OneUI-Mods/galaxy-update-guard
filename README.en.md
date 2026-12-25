@@ -8,8 +8,8 @@ Galaxy Update Guard is part of [OneUI Mods](https://github.com/OneUI-Mods). It i
 
 ## Requirements
 
-- The latest version is **v0.1.13**. Installation requires Android 17 (API 37) or later (`minSdk 37` / `targetSdk 37`).
-- In v0.1.13, you can control update services only on Samsung Galaxy devices running Android 17 (API 37). Both Samsung OS update services must be installed as system apps.
+- The latest version is **v0.1.14**. Installation requires Android 17 (API 37) or later (`minSdk 37` / `targetSdk 37`).
+- In v0.1.14, you can control update services only on Samsung Galaxy devices running Android 17 (API 37). Both Samsung OS update services must be installed as system apps.
 - Use the device’s main user account. **Root access** is required to pause and restore services. Neither Xposed nor Vector is required.
 
 ## Installation and usage

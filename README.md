@@ -8,8 +8,8 @@ Galaxy Update Guard は、Samsung Galaxy の OS 更新サービスを一時停�
 
 ## 対応環境
 
-- 最新版は **v0.1.13** です。インストールには Android 17（API 37）以降が必要です（`minSdk 37` / `targetSdk 37`）。
-- v0.1.13 で更新サービスを操作できるのは Android 17（API 37）の Samsung Galaxy に限られます。対象となる Samsung の OS 更新サービスが 2 つともシステムアプリとしてインストールされている必要があります。
+- 最新版は **v0.1.14** です。インストールには Android 17（API 37）以降が必要です（`minSdk 37` / `targetSdk 37`）。
+- v0.1.14 で更新サービスを操作できるのは Android 17（API 37）の Samsung Galaxy に限られます。対象となる Samsung の OS 更新サービスが 2 つともシステムアプリとしてインストールされている必要があります。
 - 端末のメインユーザーで使用してください。停止と復元には **root 権限**が必要です。Xposed や Vector は不要です。
 
 ## インストールと使い方
