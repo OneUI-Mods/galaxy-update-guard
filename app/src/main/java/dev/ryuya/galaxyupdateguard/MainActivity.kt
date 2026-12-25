@@ -6,11 +6,10 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.widget.AdapterView
 import android.widget.AdapterView.OnItemClickListener
-import android.widget.CompoundButton
-import android.widget.CompoundButton.OnCheckedChangeListener
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -19,7 +18,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.Type
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.DynamicColors
@@ -28,10 +26,9 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.textview.MaterialTextView
-import java.util.LinkedHashMap
 
 class MainActivity : AppCompatActivity() {
-    private var model: GuardModel? = null
+    private lateinit var model: GuardModel
     private var pages: SettingsTabs? = null
     private var title: MaterialTextView? = null
     private var heroIcon: ImageView? = null
@@ -41,8 +38,7 @@ class MainActivity : AppCompatActivity() {
     private var restore: MaterialButton? = null
     private var refresh: MaterialButton? = null
     private var progress: LinearProgressIndicator? = null
-    private val serviceRows: MutableMap<String?, MaterialTextView?> =
-        LinkedHashMap<String?, MaterialTextView?>()
+    private val serviceRows = linkedMapOf<String, MaterialTextView>()
     private var binding: Boolean = false
 
     public override fun onCreate(saved: Bundle?) {
@@ -56,7 +52,7 @@ class MainActivity : AppCompatActivity() {
             OnApplyWindowInsetsListener { view: View?, insets: WindowInsetsCompat? ->
                 val bars = insets!!.getInsets(Type.systemBars() or Type.displayCutout())
                 view!!.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-                insets!!
+                insets
             },
         )
         ViewCompat.requestApplyInsets(root)
@@ -74,26 +70,25 @@ class MainActivity : AppCompatActivity() {
         addInfoPage(pages!!.page(R.string.tab_info))
         pages!!.restore()
         model = ViewModelProvider(this).get<GuardModel>(GuardModel::class.java)
-        model!!.state().observe(this, Observer { state: GuardModel.State -> this.bind(state) })
-        toggle!!.setOnCheckedChangeListener(
-            OnCheckedChangeListener { button: CompoundButton?, checked: Boolean ->
-                if (!binding) model!!.change(checked)
-            }
-        )
+        model.state().observe(this, ::bind)
+        toggle!!.setOnCheckedChangeListener { _, checked ->
+            if (!binding) model.change(checked)
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        model?.refresh(clearError = false)
+        // 初回の読込もここに集約し、操作中は完了時の検証結果を待つ。
+        if (model.state().value?.busy != true) model.refresh(clearError = false)
     }
 
     override fun onSaveInstanceState(out: Bundle) {
-        super.onSaveInstanceState(out!!)
-        pages!!.save(out!!)
+        super.onSaveInstanceState(out)
+        pages!!.save(out)
     }
 
-    private fun addControlPage(body: LinearLayout?) {
-        val hero = Ui.card(body!!, com.google.android.material.R.attr.colorPrimaryContainer)
+    private fun addControlPage(body: LinearLayout) {
+        val hero = Ui.card(body, com.google.android.material.R.attr.colorPrimaryContainer)
         val icon = ImageView(this)
         icon.setImageResource(R.drawable.ic_guard_status)
         heroIcon = icon
@@ -121,9 +116,13 @@ class MainActivity : AppCompatActivity() {
         progress!!.setIndeterminate(true)
         progress!!.setVisibility(View.GONE)
         hero.addView(progress, LayoutParams(-1, -2))
-        val control = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
-        toggle = MaterialSwitch(this)
-        toggle!!.setId(R.id.guard_switch)
+        val control = Ui.card(body, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        toggle = MaterialSwitch(this).apply {
+            id = R.id.guard_switch
+            // 旧版の保存状態からもチェック変更の通知を発生させない。
+            isSaveEnabled = false
+            isSaveFromParentEnabled = false
+        }
         toggle!!.setText(R.string.block_title)
         toggle!!.setTextAppearance(
             com.google.android.material.R.style.TextAppearance_Material3_TitleMedium
@@ -136,7 +135,7 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.root_note),
             com.google.android.material.R.style.TextAppearance_Material3_BodyMedium,
         )
-        restore = button(control, R.string.restore, Runnable { model!!.change(false) })
+        restore = button(control, R.string.restore, Runnable { model.change(false) })
         restore!!.setVisibility(View.GONE)
         error =
             Ui.text(
@@ -147,13 +146,13 @@ class MainActivity : AppCompatActivity() {
         error!!.setTextColor(Ui.color(error, androidx.appcompat.R.attr.colorError))
         error!!.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE)
         error!!.setVisibility(View.GONE)
-        val services = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        val services = Ui.card(body, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             services,
             getString(R.string.services_title),
             com.google.android.material.R.style.TextAppearance_Material3_TitleMedium,
         )
-        for (name in UpdatePackages.ALL!!) {
+        for (name in UpdatePackages.ALL) {
             val row =
                 Ui.text(
                     services,
@@ -164,8 +163,8 @@ class MainActivity : AppCompatActivity() {
             serviceRows.put(name, row)
         }
         refresh =
-            button(services, R.string.refresh, Runnable { model!!.refresh(clearError = true) })
-        val scope = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
+            button(services, R.string.refresh, Runnable { model.refresh(clearError = true) })
+        val scope = Ui.card(body, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             scope,
             getString(R.string.scope_title),
@@ -183,9 +182,9 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun addInfoPage(body: LinearLayout?) {
+    private fun addInfoPage(body: LinearLayout) {
         val appearance =
-            Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
+            Ui.card(body, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             appearance,
             getString(R.string.appearance),
@@ -212,8 +211,8 @@ class MainActivity : AppCompatActivity() {
         )
         field.addView(choice)
         appearance.addView(field, LayoutParams(-1, -2))
-        addMaterialYouCard(body!!)
-        val about = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        addMaterialYouCard(body)
+        val about = Ui.card(body, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             about,
             getString(R.string.about_title),
@@ -234,7 +233,7 @@ class MainActivity : AppCompatActivity() {
             R.string.legal_title,
             Runnable { startActivity(Intent(this, LicensesActivity::class.java)) },
         )
-        val privacy = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        val privacy = Ui.card(body, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             privacy,
             getString(R.string.privacy_title),
@@ -245,7 +244,7 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.privacy_body),
             com.google.android.material.R.style.TextAppearance_Material3_BodyMedium,
         )
-        val removal = Ui.card(body!!, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        val removal = Ui.card(body, com.google.android.material.R.attr.colorSurfaceContainerLow)
         Ui.text(
             removal,
             getString(R.string.important_title),
@@ -275,63 +274,87 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bind(state: GuardModel.State) {
-        val owned: Boolean = state.journal != null
-        val requested: Boolean = owned && state.journal.requested
-        val stopped =
-            state.targets.values.stream().filter({ t -> UpdatePackages.stopped(t.state) }).count()
-        val complete: Boolean = state.targets.size == UpdatePackages.ALL!!.size
-        val blocked: Boolean = complete && stopped == state.targets.size.toLong()
+        val requested = state.journal?.requested == true
         val heading: Int
         val description: Int
-        if (!PackageBackend.supportedDevice() || !complete) {
-            heading = R.string.state_unsupported
-            description =
-                if (state.targets!!.isEmpty()) R.string.no_services else R.string.unsupported_detail
-        } else if (owned && !requested) {
-            heading = R.string.state_recovery
-            description = R.string.recovery_detail
-        } else if (blocked) {
-            heading = if (owned) R.string.state_blocked else R.string.state_external
-            description = R.string.blocked_detail
-        } else if (stopped > 0 || requested) {
-            heading = R.string.state_partial
-            description = R.string.partial_detail
-        } else {
-            heading = R.string.state_open
-            description = R.string.open_detail
+        when {
+            state.status == GuardModel.Status.Loading -> {
+                heading = R.string.state_loading
+                description = 0
+            }
+            state.status == GuardModel.Status.ReadFailed -> {
+                heading = R.string.state_failed
+                description = R.string.read_failed_detail
+            }
+            state.status == GuardModel.Status.Unsupported -> {
+                heading = R.string.state_unsupported
+                description = if (PackageBackend.supportedDevice()) R.string.no_services
+                    else R.string.unsupported_detail
+            }
+            state.journal != null && (!requested || !state.canBlock) -> {
+                heading = R.string.state_recovery
+                description = R.string.recovery_detail
+            }
+            requested && state.targets.values.all { it.state.raw == 3 } -> {
+                heading = R.string.state_blocked
+                description = R.string.blocked_detail
+            }
+            !requested && state.targets.values.all { it.state.status == UpdatePackages.Status.Disabled } -> {
+                heading = R.string.state_external
+                description = R.string.blocked_detail
+            }
+            requested || state.targets.values.any { it.state.status != UpdatePackages.Status.Enabled } -> {
+                heading = R.string.state_partial
+                description = R.string.partial_detail
+            }
+            else -> {
+                heading = R.string.state_open
+                description = R.string.open_detail
+            }
         }
         heroIcon?.setImageResource(
             if (heading == R.string.state_unsupported) R.drawable.ic_unsupported
             else R.drawable.ic_guard_status
         )
         title!!.setText(if (state.busy) R.string.working else heading)
-        detail!!.setText(description)
+        detail!!.text = if (description == 0) "" else getString(description)
         binding = true
-        toggle!!.setChecked(requested)
-        toggle!!.setEnabled(!state.busy && (complete || owned))
+        toggle!!.isChecked = requested
+        toggle!!.isEnabled = !state.busy && state.canBlock
         binding = false
-        restore!!.setVisibility(if (owned) View.VISIBLE else View.GONE)
-        restore!!.setEnabled(!state.busy)
-        refresh!!.setEnabled(!state.busy)
-        progress!!.setVisibility(if (state.busy) View.VISIBLE else View.GONE)
-        error!!.setVisibility(if (state.error != 0) View.VISIBLE else View.GONE)
-        if (state.error != 0) error!!.setText(state.error)
-        serviceRows.forEach { (name: String?, row: MaterialTextView?) ->
-            val target = state.targets!!.get(name)
-            if (target == null) row!!.setText(name + "\n" + getString(R.string.service_missing))
-            else
-                row!!.setText(
-                    (target.label +
-                        "  ·  " +
-                        getString(
-                            if (UpdatePackages.stopped(target.state)) R.string.service_disabled
-                            else R.string.service_enabled
-                        ) +
-                        "\n" +
-                        name +
-                        "  ·  " +
-                        target.version)
-                )
+        restore!!.visibility = if (state.canRestore) View.VISIBLE else View.GONE
+        restore!!.isEnabled = !state.busy
+        refresh!!.isEnabled = !state.busy
+        progress!!.visibility = if (state.busy || state.status == GuardModel.Status.Loading) {
+            View.VISIBLE
+        } else View.GONE
+        val showError = state.error != 0 && state.error != heading
+        error!!.visibility = if (showError) View.VISIBLE else View.GONE
+        if (showError) error!!.setText(state.error)
+        serviceRows.forEach { (name, row) ->
+            val target = state.targets[name]
+            row.text = if (target == null) {
+                val missing = when (state.status) {
+                    GuardModel.Status.Loading -> R.string.state_loading
+                    GuardModel.Status.ReadFailed -> R.string.state_failed
+                    else -> if (PackageBackend.supportedDevice()) R.string.service_missing
+                        else R.string.state_unsupported
+                }
+                "$name\n${getString(missing)}"
+            } else {
+                val version = target.version?.let { "  ·  $it" }.orEmpty()
+                "${target.label}  ·  ${getString(target.state.statusLabel())}\n$name$version"
+            }
         }
     }
 }
+
+@StringRes
+internal fun UpdatePackages.State.statusLabel(): Int =
+    when (status) {
+        UpdatePackages.Status.Enabled ->
+            if (raw == 0) R.string.service_default_enabled else R.string.service_enabled
+        UpdatePackages.Status.Disabled ->
+            if (raw == 0) R.string.service_default_disabled else R.string.service_disabled
+        UpdatePackages.Status.DisabledUntilUsed -> R.string.service_disabled_until_used
+    }

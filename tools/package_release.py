@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, inspect, align and sign the release APK with a Git-excluded distribution key."""
+"""配布用 APK をビルド、検査、整列し、Git 管理外の配布鍵で署名する。"""
 import argparse
 import hashlib
 import json
@@ -10,11 +10,22 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
+RELEASE_INPUTS = (
+    'app', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
+    'gradle', 'gradlew', 'gradlew.bat', 'tools',
+)
 
 
 def run(*args, capture=False):
     return subprocess.run([str(a) for a in args], cwd=ROOT, check=True,
                           text=True, capture_output=capture)
+
+
+def check_sources(source_ref):
+    run('git', 'diff', '--exit-code', '--quiet', source_ref, '--', *RELEASE_INPUTS)
+    if run('git', 'ls-files', '--others', '--exclude-standard', '--',
+           *RELEASE_INPUTS, capture=True).stdout:
+        raise RuntimeError('Commit release inputs before packaging')
 
 
 def validate(apk, tools):
@@ -42,9 +53,7 @@ def main():
     signing = ROOT / '.signing'
     if not all((signing / name).is_file() for name in ['release.keystore', 'password']):
         raise RuntimeError('Missing distribution signing material; see docs/releasing.md')
-    run('git', 'diff', '--exit-code', args.source_ref, '--', 'app')
-    if run('git', 'ls-files', '--others', '--exclude-standard', '--', 'app', capture=True).stdout:
-        raise RuntimeError('Commit application sources before packaging')
+    check_sources(args.source_ref)
     run(ROOT / 'gradlew', ':app:assembleRelease', ':app:writeRuntimeDependencyList')
     run(sys.executable, ROOT / 'tools/check_license_catalog.py')
     output = ROOT / 'app/build/outputs/apk/release'
@@ -62,7 +71,8 @@ def main():
     run(tools / 'zipalign', '-f', '-P', '16', '4', unsigned, aligned)
     run(tools / 'apksigner', 'sign', '--ks', signing / 'release.keystore',
         '--ks-key-alias', 'galaxyupdateguard-release', '--ks-pass', 'file:' + str(signing / 'password'),
-        '--out', apk, aligned)
+        '--v1-signing-enabled', 'false', '--v2-signing-enabled', 'true',
+        '--v3-signing-enabled', 'true', '--out', apk, aligned)
     run(tools / 'zipalign', '-c', '-P', '16', '4', apk)
     verification = run(tools / 'apksigner', 'verify', '--verbose', '--print-certs', apk, capture=True).stdout
     (dist / f'GalaxyUpdateGuard-{version}-signature.txt').write_text(verification)

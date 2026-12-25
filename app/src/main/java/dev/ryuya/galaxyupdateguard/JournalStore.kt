@@ -1,53 +1,87 @@
 package dev.ryuya.galaxyupdateguard
 
 import android.content.Context
-import android.content.SharedPreferences
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
-import java.util.LinkedHashMap
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import org.json.JSONObject
 
-class JournalStore(context: Context) : UpdateBlocker.Store {
-    private val prefs: SharedPreferences
+/** 直列ワーカーからのみ使用し、毎回確定済みのファイルから読み直す。 */
+class JournalStore internal constructor(
+    private val file: File,
+    private val readLegacy: () -> String?,
+    private val removeLegacy: () -> Unit,
+) : UpdateBlocker.Store {
+    constructor(context: Context) : this(context.createDeviceProtectedStorageContext(), FILE_NAME)
 
-    init {
-        prefs =
-            context.createDeviceProtectedStorageContext().getSharedPreferences("restore_journal", 0)
-    }
+    private constructor(storage: Context, name: String) : this(
+        File(storage.noBackupFilesDir, name),
+        { storage.getSharedPreferences(LEGACY_NAME, Context.MODE_PRIVATE).getString("journal", null) },
+        { storage.deleteSharedPreferences(LEGACY_NAME) },
+    )
 
-    @Throws(Exception::class)
     override fun load(): UpdateBlocker.Journal? {
-        val encoded = prefs.getString("journal", null)
-        if (encoded == null) return null
-        val value = JSONObject(encoded)
-        if (value.getInt("format") != 1 || value.getInt("user") != 0)
-            throw IOException("Unsupported restore journal")
-        val states = value.getJSONObject("original")
-        val original = LinkedHashMap<String?, Int?>()
-        val keys = states.keys()
-        while (keys.hasNext()) {
-            val name = keys.next()
-            val state = states.getInt(name)
-            UpdatePackages.validate(name, state)
-            original.put(name, state)
+        val encoded = try {
+            Files.readAllBytes(file.toPath()).toString(Charsets.UTF_8)
+        } catch (_: NoSuchFileException) {
+            val legacy = readLegacy() ?: return null
+            val journal = decode(legacy)
+            save(journal)
+            removeLegacy()
+            return journal
         }
-        return UpdateBlocker.Journal(original, value.getBoolean("requested"))
+        return if (encoded == CLEARED) null else decode(encoded)
     }
 
-    @Throws(Exception::class)
+    private fun decode(encoded: String): UpdateBlocker.Journal {
+        val value = JSONObject(encoded)
+        if (value.get("format") != 1 || value.get("user") != 0) {
+            throw IOException("復元記録の形式またはユーザーが異なります")
+        }
+        val states = value.getJSONObject("original")
+        val original = linkedMapOf<String, Int>()
+        for (name in states.keys()) {
+            original[name] = states.get(name) as? Int ?: throw IOException("復元する設定値が不正です")
+        }
+        val requested = value.get("requested") as? Boolean ?: throw IOException("操作の記録が不正です")
+        return UpdateBlocker.Journal(original, requested)
+    }
+
     override fun save(journal: UpdateBlocker.Journal) {
-        val value =
-            JSONObject()
-                .put("format", 1)
-                .put("user", 0)
-                .put("requested", journal.requested)
-                .put("original", JSONObject(journal.original))
-        if (!prefs.edit().putString("journal", value.toString()).commit())
-            throw IOException("Original state could not be saved")
+        val value = JSONObject()
+            .put("format", 1)
+            .put("user", 0)
+            .put("requested", journal.requested)
+            .put("original", JSONObject(journal.original))
+        replace(value.toString())
     }
 
-    @Throws(IOException::class)
     override fun clear() {
-        if (!prefs.edit().remove("journal").commit())
-            throw IOException("Restore journal could not be cleared")
+        // 移行直後にプロセスが終了して旧記録が残っても、復元済みの値を再移行しない。
+        replace(CLEARED)
+    }
+
+    private fun replace(encoded: String) {
+        val temporary = File(file.parentFile, file.name + ".new")
+        try {
+            FileOutputStream(temporary).use { output ->
+                output.write(encoded.toByteArray(Charsets.UTF_8))
+                output.fd.sync()
+            }
+            Files.move(temporary.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+        } catch (failure: IOException) {
+            temporary.delete()
+            throw failure
+        }
+    }
+
+    private companion object {
+        const val LEGACY_NAME = "restore_journal"
+        const val FILE_NAME = "restore_journal.json"
+        const val CLEARED = """{"cleared":true}"""
     }
 }

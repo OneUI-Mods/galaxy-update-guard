@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the browsable license catalog against the resolved release dependencies."""
+"""配布用の依存関係とアプリ内のライセンス一覧を照合する。"""
 import json
 from pathlib import Path
 
@@ -15,6 +15,8 @@ if listed != runtime:
 for item in items:
     if not (assets / item["asset"]).is_file():
         raise SystemExit("Missing license file: " + item["asset"])
+    if "additionalAsset" in item and not (assets / item["additionalAsset"]).is_file():
+        raise SystemExit("Missing additional license file: " + item["additionalAsset"])
     notice = item.get("notice", "")
     if notice.startswith("legal/") and not (assets / notice).is_file():
         raise SystemExit("Missing attribution file: " + notice)

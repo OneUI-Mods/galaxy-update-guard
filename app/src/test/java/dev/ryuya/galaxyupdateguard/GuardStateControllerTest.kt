@@ -1,50 +1,75 @@
 package dev.ryuya.galaxyupdateguard
 
-import java.util.concurrent.AbstractExecutorService
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.Executor
 import org.junit.Assert.*
 import org.junit.Test
 
 class GuardStateControllerTest {
-    private val worker = ManualWorker()
-    private val name = UpdatePackages.ALL.first()
-    private val targets =
-        mutableMapOf<String?, PackageBackend.Target>(
-            name to PackageBackend.Target(name, name, "1", 0)
-        )
-    private var journal: UpdateBlocker.Journal? =
-        UpdateBlocker.Journal(mapOf(name to 0), requested = true)
-    private var current = GuardModel.State(targets, journal, busy = false, error = 0)
-    private var pending: GuardModel.State? = null
+    private val worker = ManualQueue()
+    private val main = ManualQueue()
+    private val original = UpdatePackages.ALL.associateWith { 0 }
+    private val targets = UpdatePackages.ALL.associateWith { name ->
+        PackageBackend.Target(name, "1", UpdatePackages.State(0, enabled = true))
+    }
+    private var installed = targets
+    private var journal: UpdateBlocker.Journal? = UpdateBlocker.Journal(original, requested = true)
+    private var current = GuardModel.State(GuardModel.Status.Available, targets, journal)
     private var rootFailure: Exception? = null
     private var restoreFailure: Exception? = null
-    private var readFails = false
+    private var journalFails = false
+    private var targetsFail = false
+    private var targetReads = 0
     private var blockCalls = 0
     private var restoreCalls = 0
-    private val controller =
-        GuardStateController(
-            worker = worker,
-            loadTargets = { targets },
-            loadJournal = {
-                if (readFails) throw IllegalStateException()
-                journal
-            },
-            requireRoot = { rootFailure?.let { throw it } },
-            blockAction = { blockCalls++ },
-            restoreAction = {
-                restoreCalls++
-                restoreFailure?.let { throw it }
-            },
-            currentState = { current },
-            setState = { current = it },
-            postState = { pending = it },
-        )
+    private val controller = GuardStateController(
+        worker = worker,
+        main = main,
+        loadTargets = {
+            targetReads++
+            if (targetsFail) throw IllegalStateException()
+            installed
+        },
+        loadJournal = {
+            if (journalFails) throw IllegalStateException()
+            journal
+        },
+        blockAction = {
+            rootFailure?.let { throw it }
+            blockCalls++
+            journal = UpdateBlocker.Journal(original, requested = true)
+            installed.mapValues { UpdatePackages.State(3, enabled = false) }
+        },
+        restoreAction = {
+            rootFailure?.let { throw it }
+            restoreCalls++
+            restoreFailure?.let { throw it }
+            journal = null
+            installed.mapValues { it.value.state }
+        },
+        currentState = { current },
+        setState = { current = it },
+    )
 
     private fun runAndDeliver(): GuardModel.State {
         worker.runNext()
-        current = checkNotNull(pending)
-        pending = null
+        main.runNext()
         return current
+    }
+
+    @Test
+    fun staleRefreshCannotOverwriteBusyStateOrAdmitAnotherOperation() {
+        controller.refresh()
+        worker.runNext()
+        controller.change(true)
+        val busy = current
+        assertTrue(busy.busy)
+        main.runNext()
+        assertSame(busy, current)
+        controller.change(false)
+        assertFalse(runAndDeliver().busy)
+        assertTrue(worker.tasks.isEmpty())
+        assertEquals(1, blockCalls)
+        assertEquals(0, restoreCalls)
     }
 
     @Test
@@ -52,12 +77,11 @@ class GuardStateControllerTest {
         rootFailure = RootShell.Denied()
         controller.change(true)
         controller.refresh(clearError = false)
-
-        // 拒否の通知を保留し、画面には操作開始時の状態が残ったまま次の処理へ進む。
         worker.runNext()
-        assertEquals(R.string.root_denied, checkNotNull(pending).error)
         assertEquals(0, current.error)
         assertEquals(0, blockCalls)
+        main.runNext()
+        assertTrue(current.busy)
 
         journal = null
         val refreshed = runAndDeliver()
@@ -78,6 +102,17 @@ class GuardStateControllerTest {
         rootFailure = RootShell.TimedOut()
         controller.change(false)
         assertRetainedAfterRefresh(R.string.root_timeout)
+    }
+
+    @Test
+    fun operationTimeoutAndFailedStatusReadAreBothVisible() {
+        rootFailure = RootShell.TimedOut()
+        targetsFail = true
+        controller.change(false)
+        val state = runAndDeliver()
+        assertEquals(R.string.root_timeout, state.error)
+        assertEquals(GuardModel.Status.ReadFailed, state.status)
+        assertTrue(state.canRestore)
     }
 
     @Test
@@ -118,75 +153,121 @@ class GuardStateControllerTest {
         controller.change(false)
         assertEquals(denied.copy(busy = true, error = 0), current)
         assertEquals(0, restoreCalls)
-
-        assertEquals(denied.copy(busy = false, error = 0), runAndDeliver())
+        assertEquals(denied.copy(busy = false, error = 0, journal = null), runAndDeliver())
         assertEquals(1, restoreCalls)
     }
 
     @Test
     fun automaticRefreshClearsReadErrorAfterRecovery() {
-        val original = current
+        val initial = current
         rootFailure = RootShell.Denied()
         controller.change(true)
         assertEquals(R.string.root_denied, runAndDeliver().error)
 
-        readFails = true
+        journalFails = true
         controller.refresh(clearError = false)
         val failed = runAndDeliver()
         assertEquals(R.string.state_failed, failed.error)
-        assertTrue(failed.targets.isEmpty())
-        assertNull(failed.journal)
+        assertEquals(GuardModel.Status.ReadFailed, failed.status)
+        assertEquals(targets, failed.targets)
+        assertEquals(initial.journal, failed.journal)
+        assertTrue(failed.canRestore)
+        assertFalse(failed.canBlock)
 
-        readFails = false
+        journalFails = false
         controller.refresh(clearError = false)
-        assertEquals(original, runAndDeliver())
+        assertEquals(initial, runAndDeliver())
     }
 
     @Test
-    fun duplicateChangeWhileBusyIsIgnored() {
+    fun failedInitialJournalReadAllowsRetryButNeverStartsBlock() {
+        current = GuardModel.State()
+        assertEquals(GuardModel.Status.Loading, current.status)
+        journalFails = true
+        controller.refresh()
+        val failed = runAndDeliver()
+        assertEquals(GuardModel.Status.ReadFailed, failed.status)
+        assertNull(failed.journal)
+        assertTrue(failed.canRestore)
+        controller.change(true)
+        assertTrue(worker.tasks.isEmpty())
+        journalFails = false
+        controller.change(false)
+        assertFalse(runAndDeliver().canRestore)
+        assertEquals(1, restoreCalls)
+    }
+
+    @Test
+    fun unavailablePackagesAreDifferentFromReadFailureAndKeepRestore() {
+        targetsFail = true
+        controller.refresh()
+        val failed = runAndDeliver()
+        assertEquals(GuardModel.Status.ReadFailed, failed.status)
+        assertEquals(journal, failed.journal)
+        assertTrue(failed.canRestore)
+        assertFalse(failed.canBlock)
+
+        targetsFail = false
+        installed = targets - UpdatePackages.ALL.first()
+        controller.refresh(clearError = false)
+        val missing = runAndDeliver()
+        assertEquals(GuardModel.Status.Unsupported, missing.status)
+        assertEquals(0, missing.error)
+        assertTrue(missing.canRestore)
+        assertFalse(missing.canBlock)
+        controller.change(true)
+        assertTrue(worker.tasks.isEmpty())
+    }
+
+    @Test
+    fun incompleteRecordOnlyAllowsRestore() {
+        journal = UpdateBlocker.Journal(mapOf(UpdatePackages.ALL.first() to 1), requested = false)
+        controller.refresh()
+        val state = runAndDeliver()
+        assertFalse(state.canBlock)
+        assertTrue(state.canRestore)
+        controller.change(true)
+        controller.change(false)
+        assertFalse(runAndDeliver().canRestore)
+        assertEquals(0, blockCalls)
+        assertEquals(1, restoreCalls)
+    }
+
+    @Test
+    fun duplicateChangeWhileBusyIsIgnoredUntilDelivery() {
         controller.change(true)
         val busy = current
         assertTrue(busy.busy)
         controller.change(false)
+        worker.runNext()
+        controller.change(false)
         assertSame(busy, current)
-
-        assertFalse(runAndDeliver().busy)
+        main.runNext()
+        assertFalse(current.busy)
         assertTrue(worker.tasks.isEmpty())
         assertEquals(1, blockCalls)
         assertEquals(0, restoreCalls)
     }
 
     @Test
-    fun closeShutsDownWorker() {
-        controller.close()
-        assertTrue(worker.isShutdown())
+    fun verifiedStatesRefreshRowsWithoutReadingLabelsAgain() {
+        controller.change(true)
+        val blocked = runAndDeliver()
+        assertTrue(blocked.targets.values.all { it.state.raw == 3 })
+        controller.change(false)
+        val restored = runAndDeliver()
+        assertEquals(targets, restored.targets)
+        assertEquals(0, targetReads)
     }
 
     /** 処理の実行順と画面への通知タイミングを別々に制御する。 */
-    private class ManualWorker : AbstractExecutorService() {
+    private class ManualQueue : Executor {
         val tasks = ArrayDeque<Runnable>()
-        private var closed = false
 
         override fun execute(command: Runnable) {
-            check(!closed)
             tasks.addLast(command)
         }
 
         fun runNext() = tasks.removeFirst().run()
-
-        override fun shutdown() {
-            closed = true
-        }
-
-        override fun shutdownNow(): MutableList<Runnable> {
-            shutdown()
-            return tasks.toMutableList().also { tasks.clear() }
-        }
-
-        override fun isShutdown() = closed
-
-        override fun isTerminated() = closed && tasks.isEmpty()
-
-        override fun awaitTermination(timeout: Long, unit: TimeUnit) = isTerminated()
     }
 }

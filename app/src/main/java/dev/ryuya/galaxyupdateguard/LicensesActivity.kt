@@ -3,6 +3,7 @@ package dev.ryuya.galaxyupdateguard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.res.AssetManager
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -23,6 +24,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat.Type
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.R as M
@@ -47,10 +49,39 @@ class LicensesActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val id = intent.getStringExtra("library")
         val page = LicensePage(this, detail = id != null)
-        if (id == null) page.showCatalog() else page.showDetail(id, savedInstanceState)
+        val manager = application.assets
+        LicenseAssets.worker.execute {
+            val entries = LicenseAssets.catalog(manager)
+            val item = entries.firstOrNull { it.id == id }
+            val body = item?.let { LicenseAssets.body(manager, it) }
+            val notice = item?.let { LicenseAssets.notice(manager, it.notice) }
+            runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                if (id == null) {
+                    page.showCatalog(entries.map { localized(it) }, savedInstanceState?.getString("search"))
+                } else if (item != null) {
+                    page.showDetail(localized(item), body, notice, savedInstanceState)
+                } else {
+                    page.content.addView(page.error())
+                }
+                val position = savedInstanceState?.getInt("position") ?: 0
+                if (position > 0) page.content.doOnNextLayout { page.scroll.scrollTo(0, position) }
+            }
+        }
+    }
+
+    // 言語変更後も現在の画面の翻訳を使い、翻訳済みの文言は共有しない。
+    private fun localized(entry: LicenseEntry): LicenseEntry = when (entry.id) {
+        "project" -> entry.copy(title = getString(R.string.app_name))
+        "notices" -> entry.copy(title = getString(R.string.legal_distribution_notices))
+        else -> entry
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        val scroll = findViewById<ScrollView>(R.id.license_list)
+            ?: findViewById<ScrollView>(R.id.license_details_scroll)
+        outState.putInt("position", scroll?.scrollY ?: 0)
+        outState.putString("search", findViewById<TextInputEditText>(R.id.license_search)?.text?.toString())
         outState.putBoolean("notice", findViewById<MaterialButton>(R.id.license_notice_action)?.isChecked == true)
         super.onSaveInstanceState(outState)
     }
@@ -61,6 +92,7 @@ private data class LicenseEntry(
     val title: String,
     val license: String,
     val asset: String,
+    val additionalAsset: String = "",
     val version: String = "",
     val notice: String = "",
     val reference: Boolean = false,
@@ -69,13 +101,7 @@ private data class LicenseEntry(
 private class LicensePage(val activity: AppCompatActivity, detail: Boolean) {
     val toolbar = MaterialToolbar(activity)
     val content = column()
-    val entries = try {
-        readEntries()
-    } catch (_: IOException) {
-        emptyList()
-    } catch (_: JSONException) {
-        emptyList()
-    }
+    val scroll = ScrollView(activity)
 
     init {
         val window = activity.window
@@ -97,7 +123,6 @@ private class LicensePage(val activity: AppCompatActivity, detail: Boolean) {
         toolbar.setNavigationOnClickListener { activity.finish() }
         toolbar.setTitle(R.string.legal_title)
         root.addView(toolbar, LayoutParams(-1, -2))
-        val scroll = ScrollView(activity)
         scroll.id = if (detail) R.id.license_details_scroll else R.id.license_list
         content.setPadding(dp(16), dp(8), dp(16), dp(28))
         scroll.addView(content)
@@ -164,21 +189,48 @@ private class LicensePage(val activity: AppCompatActivity, detail: Boolean) {
     }
 
     fun error() = label(activity.getString(R.string.legal_load_error), M.style.TextAppearance_Material3_BodyMedium)
+}
 
-    fun read(path: String) = activity.assets.open(path).bufferedReader().use { it.readText() }
+/** 一覧と本文は直列ワーカーだけで読み書きし、画面への参照は保存しない。 */
+private object LicenseAssets {
+    val worker = BackgroundExecutors.serial("GalaxyUpdateLicenses")
+    private var entries: List<LicenseEntry>? = null
+    private val texts = mutableMapOf<String, String>()
 
-    private fun readEntries(): List<LicenseEntry> {
-        val data = JSONArray(read("legal/libraries.json"))
+    private fun read(manager: AssetManager, path: String): String =
+        texts.getOrPut(path) { manager.open(path).bufferedReader().use { it.readText() } }
+
+    fun body(manager: AssetManager, entry: LicenseEntry): String? = try {
+        val text = read(manager, entry.asset)
+        if (entry.additionalAsset.isEmpty()) text
+        else text + "\n\n" + read(manager, entry.additionalAsset)
+    } catch (_: IOException) {
+        null
+    }
+
+    fun notice(manager: AssetManager, value: String): String? = try {
+        if (value.startsWith("legal/")) read(manager, value) else value
+    } catch (_: IOException) {
+        null
+    }
+
+    fun catalog(manager: AssetManager): List<LicenseEntry> = try {
+        entries ?: readEntries(manager).also { entries = it }
+    } catch (_: IOException) {
+        emptyList()
+    } catch (_: JSONException) {
+        emptyList()
+    }
+
+    private fun readEntries(manager: AssetManager): List<LicenseEntry> {
+        val data = manager.open("legal/libraries.json").bufferedReader().use { JSONArray(it.readText()) }
         return List(data.length()) { index ->
             val item = data.getJSONObject(index)
             val id = item.getString("id")
             LicenseEntry(
                 id = id,
-                title = when (id) {
-                    "project" -> activity.getString(R.string.app_name)
-                    "notices" -> activity.getString(R.string.legal_distribution_notices)
-                    else -> item.getString("title")
-                },
+                title = item.getString("title"),
+                additionalAsset = item.optString("additionalAsset"),
                 license = item.getString("license"),
                 asset = item.getString("asset"),
                 version = if (id == "project") BuildConfig.VERSION_NAME else item.optString("version"),
@@ -189,7 +241,7 @@ private class LicensePage(val activity: AppCompatActivity, detail: Boolean) {
     }
 }
 
-private fun LicensePage.showCatalog() {
+private fun LicensePage.showCatalog(entries: List<LicenseEntry>, savedQuery: String?) {
     if (entries.isEmpty()) {
         content.addView(error())
         return
@@ -220,6 +272,7 @@ private fun LicensePage.showCatalog() {
             activity.resources.getQuantityString(R.plurals.license_reader_count, count, count)
         }
     }
+    if (!savedQuery.isNullOrEmpty()) search?.setText(savedQuery)
 }
 
 private fun LicensePage.searchField(): TextInputEditText {
@@ -271,7 +324,10 @@ private fun LicensePage.section(title: Int, items: List<LicenseEntry>): (String)
     return { query ->
         var count = 0
         for ((item, divider, row) in rows) {
-            val matches = listOf(item.title, item.id, item.license, item.version).any { it.contains(query, true) }
+            val matches = item.title.contains(query, true) ||
+                item.id.contains(query, true) ||
+                item.license.contains(query, true) ||
+                item.version.contains(query, true)
             row.isVisible = matches
             divider.isVisible = matches && count > 0
             if (matches) count++
@@ -309,12 +365,12 @@ private fun LicensePage.libraryRow(item: LicenseEntry) = LinearLayout(activity).
     }
 }
 
-private fun LicensePage.showDetail(id: String?, state: Bundle?) {
-    val item = entries.firstOrNull { it.id == id }
-    if (item == null) {
-        content.addView(error())
-        return
-    }
+private fun LicensePage.showDetail(
+    item: LicenseEntry,
+    licenseText: String?,
+    noticeText: String?,
+    state: Bundle?,
+) {
     toolbar.title = item.title
     val meta = column().apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
     meta.addView(label(item.title, M.style.TextAppearance_Material3_TitleLarge, M.attr.colorOnSurface).apply {
@@ -351,15 +407,7 @@ private fun LicensePage.showDetail(id: String?, state: Bundle?) {
     }
 
     fun display(notice: Boolean) {
-        val value = try {
-            when {
-                !notice -> read(item.asset)
-                item.notice.startsWith("legal/") -> read(item.notice)
-                else -> item.notice
-            }
-        } catch (_: IOException) {
-            null
-        }
+        val value = if (notice) noticeText else licenseText
         copy.isVisible = value != null
         body.text = value ?: activity.getString(R.string.legal_load_error)
     }

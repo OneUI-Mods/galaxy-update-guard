@@ -1,28 +1,31 @@
 package dev.ryuya.galaxyupdateguard
 
-import kotlin.jvm.JvmField
-import kotlin.jvm.JvmStatic
-
-/* Explicit OS-updater allowlist; app stores, Play system updates and SDM config are excluded. */
+/** Samsung の OS 更新用に限定し、ストアや Google Play システム更新は対象に含めない。 */
 object UpdatePackages {
-    @JvmField val ALL: List<String> = java.util.List.of("com.wssyncmldm", "com.sec.android.soagent")
+    val ALL: List<String> = java.util.List.of("com.wssyncmldm", "com.sec.android.soagent")
+    val required: Set<String> = java.util.Set.copyOf(ALL)
 
-    @JvmStatic
-    fun validate(name: String?, state: Int) {
-        require(!(!UpdatePackages.ALL!!.contains(name) || state < 0 || state > 4)) {
-            "Unsupported updater state"
-        }
+    enum class Status { Enabled, Disabled, DisabledUntilUsed }
+
+    /** 復元には設定値をそのまま使い、既定設定の表示には実際の有効状態を使う。 */
+    data class State(val raw: Int, val enabled: Boolean) {
+        val status: Status
+            get() = when (raw) {
+                0 -> if (enabled) Status.Enabled else Status.Disabled
+                1 -> Status.Enabled
+                2, 3 -> Status.Disabled
+                4 -> Status.DisabledUntilUsed
+                else -> error("更新サービスの設定値が不正です")
+            }
     }
 
-    @JvmStatic
-    fun stopped(state: Int): Boolean {
-        return state == 2 || state == 3
+    fun validate(name: String, state: Int) {
+        require(name in ALL && state in 0..4) { "対象外のパッケージまたは設定値です" }
     }
 
-    @JvmStatic
-    fun command(name: String?, state: Int): String {
-        UpdatePackages.validate(name, state)
-        val operation: String? =
+    fun command(name: String, state: Int): String {
+        validate(name, state)
+        val operation =
             when (state) {
                 0 -> "default-state"
                 1 -> "enable"
@@ -31,6 +34,6 @@ object UpdatePackages {
                 4 -> "disable-until-used"
                 else -> throw IllegalArgumentException()
             }
-        return "exec /system/bin/pm " + operation + " --user 0 " + name
+        return "exec /system/bin/pm $operation --user 0 $name"
     }
 }

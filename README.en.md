@@ -8,21 +8,22 @@ Galaxy Update Guard is part of [OneUI Mods](https://github.com/OneUI-Mods). It i
 
 ## Requirements
 
-- The latest version is **v0.1.14**. Installation requires Android 17 (API 37) or later (`minSdk 37` / `targetSdk 37`).
-- In v0.1.14, you can control update services only on Samsung Galaxy devices running Android 17 (API 37). Both Samsung OS update services must be installed as system apps.
+- Installing **v0.1.15** requires Android 17 (API 37) or later (`minSdk 37` / `targetSdk 37`).
+- You can pause update services only on Samsung Galaxy devices running Android 17 (API 37). Both Samsung OS update services must be installed as system apps.
 - Use the device’s main user account. **Root access** is required to pause and restore services. Neither Xposed nor Vector is required.
 
 ## Installation and usage
 
 1. Install the signed release APK from [OneUI Mods Manager](https://github.com/OneUI-Mods/OneUIModsManager) or [Releases](https://github.com/OneUI-Mods/galaxy-update-guard/releases).
 2. On the **OS updates** tab, turn on **Block OS updates** and grant access in your root manager. The app saves each service’s current state before stopping the services.
-3. Tap **Refresh status** and check that each service shows **Stopped**.
+3. Tap **Refresh status** and check that both services show **Disabled**.
 4. To lift the block, turn off **Block OS updates**. The app restores the states it saved, so services you had already disabled elsewhere stay disabled.
 
 ## Restoring services and limitations
 
 > **Always restore the previous service states before uninstalling the app or clearing its data.** The block remains in effect even if temporary root access expires. You need root access again to lift it.
 
+- If an older version paused only one service, tap **Restore previous state** to restore that service.
 - If you see “Restore is not complete,” grant root access and tap **Restore previous state** on the **OS updates** tab to try again.
 - The app cannot interrupt an update that is already being installed.
 - The app does not cover carrier variants that use different update services, managed devices, or updates installed via USB or recovery mode.
