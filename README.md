@@ -1,6 +1,6 @@
 # Galaxy Update Guard
 
-[日本語](README.md) · [English](README.en.md)
+[**日本語**](README.md) · [English](README.en.md) · [한국어](docs/README.ko.md) · [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [Русский](docs/README.ru.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Bahasa Indonesia](docs/README.id.md) · [Türkçe](docs/README.tr.md) · [Español](docs/README.es.md)
 
 Galaxy Update Guard は、Samsung Galaxy の OS 更新サービスを一時停止し、停止前の状態に戻せる root 向けアプリです。Google Play システム更新とアプリ更新には影響しません。
 
@@ -8,7 +8,7 @@ Galaxy Update Guard は、Samsung Galaxy の OS 更新サービスを一時停�
 
 ## 対応環境
 
-- **v0.1.15** のインストールには Android 17（API 37）以降が必要です（`minSdk 37` / `targetSdk 37`）。
+- インストールには Android 17（API 37）以降が必要です（`minSdk 37` / `targetSdk 37`）。
 - 更新サービスを停止できるのは Android 17（API 37）の Samsung Galaxy に限られます。対象となる Samsung の OS 更新サービスが 2 つともシステムアプリとしてインストールされている必要があります。
 - 端末のメインユーザーで使用してください。停止と復元には **root 権限**が必要です。Xposed や Vector は不要です。
 
@@ -32,10 +32,18 @@ Galaxy Update Guard は、Samsung Galaxy の OS 更新サービスを一時停�
 
 アプリ全体で Material 3 を採用し、メイン画面を 2 つのタブに分けています。
 
-- **「OS更新」** では、更新サービスごとの状態とバージョンを確認できます。状態の再確認や、画面の案内に沿った復元もできます。
-- **「情報」** では、アプリの言語を **「システムの設定」**、**「日本語」**、**「English」**（英語）から選べます。
+- **「OS更新」** では、更新サービスごとの状態とバージョンを確認できます。状態の再確認や、画面の案内に沿った復元もでき、画面復帰時の自動再取得を行っても直前の操作エラー表示が保持されます。
+- **「情報」** では、アプリ内言語ピッカーから **「システムの設定」** または対応 10 言語を選択できます。
   - **Material You（Dynamic Color）** を ON にすると、対応端末では壁紙の色に合わせてテーマカラーが変わります。OFF のときや非対応端末では標準のブルーテーマを使います。
   - **「オープンソースライセンス」** を開くと、アプリ本体と利用ライブラリをまとめたフルスクリーンの一覧からライセンスを検索し、本文を閲覧・コピーできます。
+
+## 対応言語
+
+以下の全 10 言語に対応しています。
+
+- 日本語 / English / 한국어 / 简体中文 / 繁體中文 / Русский / Português (Brasil) / Bahasa Indonesia / Türkçe / Español
+
+**「情報」** タブ内の **アプリ内言語ピッカー（全 10 言語＋システムの設定）** に加え、Android 13 以降の OS の **「設定」→「アプリ」→「アプリの言語」** からも表示言語を切り替えられます（`android:localeConfig` 対応）。
 
 ## プライバシーと安全性
 
@@ -44,7 +52,7 @@ Galaxy Update Guard は、Samsung Galaxy の OS 更新サービスを一時停�
 
 ## 開発・不具合報告・ライセンス
 
-リリース APK を軽量化するため、R8 でコードを縮小し、不要なリソースを削除しています。収録言語は英語と日本語に限定しています。アプリは Kotlin と AndroidX を使っており、ネイティブライブラリ（`.so`）は含みません。
+リリース APK を軽量化するため、R8 でコードを縮小し、不要なリソースを削除しています。収録言語は対応 10 ロケールに限定しています。アプリは Kotlin と AndroidX を使っており、ネイティブライブラリ（`.so`）は含みません。
 
 - ビルド手順や検証方法は、[開発者向けガイド](docs/development.md)と[ビルド環境](docs/build-environment.md)を参照してください。
 - 不具合は、端末名、OS・アプリ・更新サービスのバージョン、再現手順を添えて [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues) に報告してください。
