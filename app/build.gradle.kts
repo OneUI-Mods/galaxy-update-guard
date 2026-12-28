@@ -10,12 +10,12 @@ android {
         applicationId = "dev.ryuya.galaxyupdateguard"
         minSdk = 37
         targetSdk = 37
-        versionCode = 16
-        versionName = "0.1.15"
+        versionCode = 17
+        versionName = "0.1.16"
     }
     androidResources {
-        // 対応ロケール（英語・日本語）のみを APK に収録する
-        localeFilters += listOf("en", "ja")
+        // 対応ロケールのみを APK に収録する
+        localeFilters += listOf("en", "ja", "ko", "zh-rCN")
     }
     dependenciesInfo {
         includeInApk = false

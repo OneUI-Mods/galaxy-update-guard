@@ -196,11 +196,12 @@ class MainActivity : AppCompatActivity() {
         field.setEndIconMode(TextInputLayout.END_ICON_DROPDOWN_MENU)
         val choice = MaterialAutoCompleteTextView(field.getContext())
         choice.setInputType(0)
-        val labels = arrayOf<String?>(getString(R.string.system_default), "日本語", "English")
-        val tags = arrayOf<String?>("", "ja", "en")
+        val labels = arrayOf(getString(R.string.system_default), "日本語", "English", "简体中文", "한국어")
+        val tags = arrayOf("", "ja", "en", "zh-CN", "ko")
         choice.setSimpleItems(labels)
-        val current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-        val selected: Int = if (current == "ja") 1 else if (current == "en") 2 else 0
+        // 地域や文字体系が付いたタグでも、先頭のロケールの言語で判定する。
+        val current = AppCompatDelegate.getApplicationLocales()[0]?.language
+        val selected = tags.indexOfFirst { it.substringBefore('-') == current }.coerceAtLeast(0)
         choice.setText(labels[selected], false)
         choice.setOnItemClickListener(
             OnItemClickListener { parent: AdapterView<*>?, view: View?, position: Int, id: Long ->
