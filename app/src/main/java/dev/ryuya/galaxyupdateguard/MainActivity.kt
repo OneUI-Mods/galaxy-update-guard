@@ -196,12 +196,41 @@ class MainActivity : AppCompatActivity() {
         field.setEndIconMode(TextInputLayout.END_ICON_DROPDOWN_MENU)
         val choice = MaterialAutoCompleteTextView(field.getContext())
         choice.setInputType(0)
-        val labels = arrayOf(getString(R.string.system_default), "日本語", "English", "简体中文", "한국어")
-        val tags = arrayOf("", "ja", "en", "zh-CN", "ko")
+        val labels =
+            arrayOf(
+                getString(R.string.system_default),
+                "日本語",
+                "English",
+                "한국어",
+                "简体中文",
+                "繁體中文",
+                "Русский",
+                "Português (Brasil)",
+                "Bahasa Indonesia",
+                "Türkçe",
+                "Español",
+            )
+        val tags = arrayOf("", "ja", "en", "ko", "zh-CN", "zh-TW", "ru", "pt-BR", "id", "tr", "es")
         choice.setSimpleItems(labels)
-        // 地域や文字体系が付いたタグでも、先頭のロケールの言語で判定する。
-        val current = AppCompatDelegate.getApplicationLocales()[0]?.language
-        val selected = tags.indexOfFirst { it.substringBefore('-') == current }.coerceAtLeast(0)
+        // 地域・文字体系（zh-CN/zh-TW）および旧言語コード（in/id）を含めて対応タグへ正規化する。
+        val locale = AppCompatDelegate.getApplicationLocales()[0]
+        val normalizedTag =
+            when (val lang = locale?.language?.lowercase()) {
+                null, "" -> ""
+                "zh" ->
+                    if (
+                        locale.script.equals("Hant", ignoreCase = true) ||
+                            locale.country.uppercase() in setOf("TW", "HK", "MO")
+                    ) {
+                        "zh-TW"
+                    } else {
+                        "zh-CN"
+                    }
+                "pt" -> "pt-BR"
+                "id", "in" -> "id"
+                else -> lang
+            }
+        val selected = tags.indexOfFirst { it.equals(normalizedTag, ignoreCase = true) }.coerceAtLeast(0)
         choice.setText(labels[selected], false)
         choice.setOnItemClickListener(
             OnItemClickListener { parent: AdapterView<*>?, view: View?, position: Int, id: Long ->
