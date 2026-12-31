@@ -57,3 +57,9 @@ Galaxy Update Guard — приложение с root-доступом, позв�
 - Инструкции по сборке и проверке см. в [руководстве разработчика (японский)](development.md) и [среде сборки](build-environment.md).
 - Об ошибках сообщайте в [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues), указав модель устройства, версии ОС, приложения и служб обновления, а также шаги воспроизведения.
 - Приложение распространяется по [лицензии MIT](../LICENSE). Лицензии и уведомления библиотек доступны внутри приложения.
+
+## Поддержать разработку
+
+Если этот проект вам полезен, вы можете поддержать мою работу через [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Поддержать разработку](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

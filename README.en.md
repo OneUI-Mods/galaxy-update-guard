@@ -57,3 +57,9 @@ To keep the release APK small, the build shrinks code with R8, removes unused re
 - For build and verification instructions, see the [developer guide (Japanese)](docs/development.md) and [build environment](docs/build-environment.md).
 - Report bugs in [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues). Include your device model, OS version, app version, update service versions, and steps to reproduce the issue.
 - The app is distributed under the [MIT License](LICENSE). Library licenses and attributions are available in the app.
+
+## Support development
+
+If this project helps you, consider supporting my work on [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Support development](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

@@ -57,3 +57,9 @@ Galaxy Update Guard 是一款面向 Root 裝置的應用程式，可暫停 Samsu
 - 建置與驗證步驟請參閱[開發者指南（日文）](development.md)與[建置環境](build-environment.md)。
 - 問題回報請至 [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues)，並附上裝置型號、OS、應用程式與更新服務版本及重現步驟。
 - 應用程式本體依 [MIT 授權條款](../LICENSE) 散佈，函式庫授權與歸屬資訊可於應用程式內查閱。
+
+## 支持開發
+
+如果這個專案對你有幫助，歡迎透過 [GitHub Sponsors](https://github.com/sponsors/ryuya0124) 支持我的開發工作。
+
+[![支持開發](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

@@ -57,3 +57,9 @@ Galaxy Update Guard 是一款面向已 Root 设备的工具应用，可暂停 Sa
 - 构建与验证方法请参阅[开发者指南（日语）](development.md)与[构建环境](build-environment.md)。
 - 反馈问题请前往 [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues)，并附上设备型号、系统版本、应用与更新服务版本及复现步骤。
 - 应用本体采用 [MIT 许可协议](../LICENSE) 发布，依赖库许可与归属声明可在应用内查看。
+
+## 支持开发
+
+如果这个项目对你有帮助，欢迎通过 [GitHub Sponsors](https://github.com/sponsors/ryuya0124) 支持我的开发工作。
+
+[![支持开发](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

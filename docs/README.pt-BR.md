@@ -57,3 +57,9 @@ Para manter o APK compacto, a compilação aplica redução de código com R8, r
 - Para instruções de compilação e verificação, consulte o [guia do desenvolvedor (japonês)](development.md) e o [ambiente de compilação](build-environment.md).
 - Relate problemas em [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues) informando modelo do dispositivo, versões do sistema, do app e dos serviços de atualização, além dos passos para reproduzir.
 - O aplicativo é distribuído sob a [Licença MIT](../LICENSE). As licenças e atribuições das bibliotecas estão disponíveis dentro do aplicativo.
+
+## Apoie o desenvolvimento
+
+Se este projeto é útil para você, considere apoiar meu trabalho pelo [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Apoie o desenvolvimento](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

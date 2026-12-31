@@ -57,3 +57,9 @@ Galaxy Update Guard는 루트 권한을 사용하여 Samsung Galaxy의 OS 업데
 - 빌드 및 검증 방법은 [개발자 가이드(일본어)](development.md)와 [빌드 환경](build-environment.md)을 참고하세요.
 - 버그는 기기 모델명, OS·앱·업데이트 서비스 버전, 재현 절차와 함께 [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues)에 제보해 주세요.
 - 앱 본체는 [MIT 라이선스](../LICENSE)로 배포되며, 라이브러리 라이선스와 저작권 표시는 앱 내에서 확인할 수 있습니다.
+
+## 개발 후원하기
+
+이 프로젝트가 도움이 되었다면 [GitHub Sponsors](https://github.com/sponsors/ryuya0124)를 통해 개발을 후원해 주세요.
+
+[![개발 후원하기](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

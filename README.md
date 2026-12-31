@@ -57,3 +57,9 @@ Galaxy Update Guard は、Samsung Galaxy の OS 更新サービスを一時停�
 - ビルド手順や検証方法は、[開発者向けガイド](docs/development.md)と[ビルド環境](docs/build-environment.md)を参照してください。
 - 不具合は、端末名、OS・アプリ・更新サービスのバージョン、再現手順を添えて [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues) に報告してください。
 - アプリ本体は [MIT ライセンス](LICENSE) で配布しています。利用ライブラリのライセンスと帰属表示はアプリ内で確認できます。
+
+## 開発を応援する
+
+このプロジェクトが役に立ったら、[GitHub Sponsors](https://github.com/sponsors/ryuya0124) で開発を応援していただけるとうれしいです。
+
+[![開発を応援する](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

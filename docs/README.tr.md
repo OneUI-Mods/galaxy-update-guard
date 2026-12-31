@@ -57,3 +57,9 @@ Sürüm APK boyutunu küçük tutmak için R8 kod küçültme ve kullanılmayan 
 - Derleme ve doğrulama adımları için [geliştirici kılavuzu (Japonca)](development.md) ve [derleme ortamı](build-environment.md) belgelerine bakın.
 - Hataları cihaz modeli, OS, uygulama ve güncelleme hizmeti sürümleri ile yeniden oluşturma adımlarını ekleyerek [Issues](https://github.com/OneUI-Mods/galaxy-update-guard/issues) sayfasından bildirin.
 - Uygulama [MIT Lisansı](../LICENSE) altında dağıtılır. Kütüphane lisansları ve atıfları uygulama içinde görüntülenebilir.
+
+## Geliştirmeye destek olun
+
+Bu projeyi yararlı bulduysanız çalışmalarıma [GitHub Sponsors](https://github.com/sponsors/ryuya0124) üzerinden destek olabilirsiniz.
+
+[![Geliştirmeye destek olun](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)
