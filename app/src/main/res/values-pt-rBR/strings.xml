@@ -25,7 +25,7 @@
   <string name="state_external">Os serviços de atualização estão desativados fora deste app</string>
   <string name="state_recovery">A restauração não foi concluída</string>
   <string name="state_unsupported">Este dispositivo não é compatível</string>
-  <string name="device_scope">Samsung Galaxy · Android 17</string>
+  <string name="device_scope">Samsung Galaxy · Android 16+</string>
   <string name="root_note">É necessário acesso root para alterar a configuração. O bloqueio permanece mesmo se o root temporário for perdido.</string>
   <string name="scope_title">O que é bloqueado</string>
   <string name="scope_body">Atualizações do SO da Samsung e de operadoras gerenciadas pelos serviços de atualização da Samsung. As atualizações do sistema Google Play e de aplicativos não são alteradas.</string>
@@ -44,7 +44,7 @@
   <string name="open_detail">Os serviços de atualização estão disponíveis.</string>
   <string name="partial_detail">Verifique os estados dos serviços abaixo.</string>
   <string name="recovery_detail">Os estados originais salvos foram mantidos. Conceda acesso root e tente restaurar novamente.</string>
-  <string name="unsupported_detail">Abra este aplicativo como usuário principal em um Samsung Galaxy com Android 17.</string>
+  <string name="unsupported_detail">Abra este aplicativo como usuário principal em um Samsung Galaxy com Android 16 ou superior.</string>
   <string name="no_services">Ambos os serviços de atualização do SO da Samsung precisam estar instalados.</string>
   <string name="important_title">Antes de desinstalar</string>
   <string name="important_body">Restaure o estado anterior antes de remover este aplicativo ou limpar seus dados. Uma atualização que já está sendo instalada não pode ser interrompida por aqui.</string>

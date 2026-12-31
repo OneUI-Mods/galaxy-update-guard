@@ -25,7 +25,7 @@
   <string name="state_external">Güncelleme hizmetleri bu uygulama dışında devre dışı bırakıldı</string>
   <string name="state_recovery">Geri yükleme tamamlanmadı</string>
   <string name="state_unsupported">Bu cihaz desteklenmiyor</string>
-  <string name="device_scope">Samsung Galaxy · Android 17</string>
+  <string name="device_scope">Samsung Galaxy · Android 16+</string>
   <string name="root_note">Ayarı değiştirmek için root izni gerekir. Geçici root erişimi kaybolsa bile engelleme devam eder.</string>
   <string name="scope_title">Neler engellenir</string>
   <string name="scope_body">Samsung’un güncelleme hizmetleri tarafından yönetilen Samsung ve operatör sistem güncellemeleri. Google Play sistem güncellemeleri ve uygulama güncellemeleri değişmez.</string>
@@ -44,7 +44,7 @@
   <string name="open_detail">Güncelleme hizmetleri kullanılabilir.</string>
   <string name="partial_detail">Aşağıdaki hizmet durumlarını kontrol edin.</string>
   <string name="recovery_detail">Kaydedilen özgün durumlar korunuyor. Root izni verin ve geri yüklemeyi yeniden deneyin.</string>
-  <string name="unsupported_detail">Bu uygulamayı Android 17 çalıştıran bir Samsung Galaxy cihazda ana kullanıcı olarak açın.</string>
+  <string name="unsupported_detail">Bu uygulamayı Android 16 veya sonraki bir sürümü çalıştıran bir Samsung Galaxy cihazda ana kullanıcı olarak açın.</string>
   <string name="no_services">Her iki Samsung sistem güncelleme hizmeti de yüklü olmalıdır.</string>
   <string name="important_title">Kaldırmadan önce</string>
   <string name="important_body">Bu uygulamayı kaldırmadan veya verilerini temizlemeden önce önceki durumu geri yükleyin. Halihazırda yüklenmekte olan bir güncelleme buradan durdurulamaz.</string>

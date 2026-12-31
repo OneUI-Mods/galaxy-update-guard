@@ -24,7 +24,7 @@
   <string name="state_external">更新服務已在本應用程式外部停用</string>
   <string name="state_recovery">尚未完成還原</string>
   <string name="state_unsupported">不支援此裝置</string>
-  <string name="device_scope">Samsung Galaxy · Android 17</string>
+  <string name="device_scope">Samsung Galaxy · Android 16+</string>
   <string name="root_note">變更設定需要 Root 權限。即使暫時失去 Root 權限，封鎖狀態仍會維持。</string>
   <string name="scope_title">封鎖範圍</string>
   <string name="scope_body">由 Samsung 更新服務處理的 Samsung 與電信業者系統軟體更新。不會影響 Google Play 系統更新或應用程式更新。</string>
@@ -43,7 +43,7 @@
   <string name="open_detail">更新服務目前可用。</string>
   <string name="partial_detail">請檢查下方的服務狀態。</string>
   <string name="recovery_detail">系統已保留先前儲存的原始狀態。請授予 Root 權限後再重試還原。</string>
-  <string name="unsupported_detail">請在執行 Android 17 的 Samsung Galaxy 裝置上以主使用者身分開啟本應用程式。</string>
+  <string name="unsupported_detail">請在執行 Android 16 或更新版本的 Samsung Galaxy 裝置上以主使用者身分開啟本應用程式。</string>
   <string name="no_services">必須同時安裝兩項 Samsung 系統更新服務。</string>
   <string name="important_title">解除安裝前須知</string>
   <string name="important_body">在移除本應用程式或清除資料之前，請先還原先前狀態。已在安裝中的更新無法透過此處停止。</string>

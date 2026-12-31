@@ -27,7 +27,7 @@
   <string name="state_external">Службы обновления отключены вне этого приложения</string>
   <string name="state_recovery">Восстановление не завершено</string>
   <string name="state_unsupported">Это устройство не поддерживается</string>
-  <string name="device_scope">Samsung Galaxy · Android 17</string>
+  <string name="device_scope">Samsung Galaxy · Android 16+</string>
   <string name="root_note">Для изменения настройки требуются права root. Блокировка сохраняется даже при временной утрате root-доступа.</string>
   <string name="scope_title">Что блокируется</string>
   <string name="scope_body">Обновления ОС от Samsung и операторов связи, обрабатываемые службами обновления Samsung. Обновления системы Google Play и приложений не затрагиваются.</string>
@@ -46,7 +46,7 @@
   <string name="open_detail">Службы обновления доступны.</string>
   <string name="partial_detail">Проверьте состояние служб ниже.</string>
   <string name="recovery_detail">Сохранённые исходные состояния сохраняются. Предоставьте root-доступ и повторите восстановление.</string>
-  <string name="unsupported_detail">Откройте это приложение от имени основного пользователя на устройстве Samsung Galaxy с Android 17.</string>
+  <string name="unsupported_detail">Откройте это приложение от имени основного пользователя на устройстве Samsung Galaxy с Android 16 или новее.</string>
   <string name="no_services">Должны быть установлены обе службы обновления ОС Samsung.</string>
   <string name="important_title">Перед удалением</string>
   <string name="important_body">Восстановите прежнее состояние перед удалением приложения или очисткой его данных. Уже начавшуюся установку обновления здесь остановить невозможно.</string>

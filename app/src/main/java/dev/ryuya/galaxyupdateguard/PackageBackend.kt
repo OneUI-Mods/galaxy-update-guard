@@ -68,8 +68,9 @@ class PackageBackend(context: Context) : UpdateBlocker.Backend {
 
     companion object {
         fun supportedDevice(): Boolean =
-            Build.MANUFACTURER.equals("samsung", ignoreCase = true) &&
-                Build.VERSION.SDK_INT == 37 &&
-                Process.myUid() / 100000 == 0
+            supportedDevice(Build.MANUFACTURER, Build.VERSION.SDK_INT, Process.myUid())
+
+        internal fun supportedDevice(manufacturer: String, sdk: Int, uid: Int): Boolean =
+            manufacturer.equals("samsung", ignoreCase = true) && sdk >= 36 && uid / 100_000 == 0
     }
 }
